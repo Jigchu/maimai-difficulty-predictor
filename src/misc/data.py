@@ -1,11 +1,10 @@
 import re
 from pathlib import Path
 
-from pydantic import BaseModel
-
 from misc.settings import misc_settings
 
 data_directory: Path = Path()
+chart_list: Path = Path()
 difficulty_list: list[str] = [
     "basic",
     "advanced",
@@ -17,10 +16,6 @@ difficulty_list: list[str] = [
 _version_list: list[str] = []
 
 
-class VersionListBuildFields(BaseModel):
-    chart_directory: str
-
-
 def get_data_directory() -> Path:
     project_root = Path(__file__).resolve().parent.parent.parent
     data_dir = project_root / "data/"
@@ -28,6 +23,14 @@ def get_data_directory() -> Path:
         data_dir.mkdir()
 
     return data_dir
+
+
+def get_chart_list() -> Path:
+    chart_list = data_directory / "chart_list.txt"
+    if not chart_list.exists():
+        chart_list.touch()
+
+    return chart_list
 
 
 def update_version_list():
@@ -67,4 +70,5 @@ def version_to_int(version_name: str) -> int:
 
 if __name__:
     data_directory = get_data_directory()
+    chart_list = get_chart_list()
     _version_list = load_version_list()

@@ -1,18 +1,12 @@
 import re
 from pathlib import Path
 
+from misc.data import chart_list, data_directory, difficulty_list
+from misc.settings import misc_settings
+from misc.simai_data import SimaiData
 from pydantic import BaseModel
 
-from misc.data import data_directory, difficulty_list
-from misc.settings import misc_settings
 from preprocessor.settings import preprocessorSettings
-
-
-class SimaiData(BaseModel):
-    chart_name: str = ""
-    chart_difficulty: str = ""
-    chart_level: float = 0
-    chart: str = ""
 
 
 class RawSimaiData(BaseModel):
@@ -33,6 +27,7 @@ class RawSimaiData(BaseModel):
 
 def main():
     chart_files = filter_charts(data_directory / "preprocessed_charts")
+    _ = chart_list.write_text("\n".join(chart_files))
     return
 
 
@@ -72,9 +67,7 @@ def filter_charts(out_dir: Path) -> dict[str, list[Path]]:
         dict_simai_data = raw_data.model_dump()
         processed_charts = process_simai_data(dict_simai_data)
         for chart in processed_charts:
-            file_name = (
-                f"{chart.chart_name}_{chart.chart_difficulty}_{chart.chart_level}.txt"
-            )
+            file_name = chart.to_filename()
             chart_file = out_dir / normalize_file_name(file_name)
             if not chart_file.exists():
                 chart_file.touch()
